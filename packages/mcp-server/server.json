@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.assymetrix/mcp-server",
+  "description": "Read-only prediction market data (Polymarket, Kalshi, Limitless) from the Assymetrix Data API.",
+  "repository": {
+    "url": "https://github.com/assymetrix/assymetrix-agent-tools",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@assymetrix/mcp-server",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ASSYMETRIX_API_KEY",
+          "description": "Your Assymetrix Data API key (starts with asy_). A free key works.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
