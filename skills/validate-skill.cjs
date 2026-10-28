@@ -121,7 +121,7 @@ writeVerbs.length ? fail('X1', `write/trading instructions found: ${writeVerbs.m
 const keyLiteral = hits(/asy_[A-Za-z0-9_]{16,}/);
 keyLiteral.length ? fail('X2', `possible key literal: ${keyLiteral.map(([n, i]) => `${n}:${i}`).join(', ')}`) : pass('X2', 'no API key literal (only the asy_... placeholder)');
 const echoKey = hits(/(echo|printf|print|cat)\b[^\n]*\$\{?ASSYMETRIX_API_KEY(?!:-\})/);
-const echoBad = echoKey.filter(([, , l]) => !/\[ -n "\$\{ASSYMETRIX_API_KEY:-\}" \]/.test(l));
+const echoBad = echoKey.filter(([, , l]) => !/\[ -n "\$\{ASSYMETRIX_API_KEY:-\}" \]/.test(l) && !/-H @<\(printf 'x-api-key: %s' "\$ASSYMETRIX_API_KEY"\)/.test(l));
 echoBad.length ? fail('X3', `a command may print the key: ${echoBad.map(([n, i]) => `${n}:${i}`).join(', ')}`) : pass('X3', 'no command prints the key (the only test is [ -n "${ASSYMETRIX_API_KEY:-}" ])');
 const setx = hits(/^\s*set -x/);
 setx.length ? fail('X4', 'set -x used in a command') : pass('X4', 'no set -x in any command');

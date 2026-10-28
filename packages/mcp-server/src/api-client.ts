@@ -112,8 +112,19 @@ export function createApiClient(
           "x-correlation-id": requestId,
         },
         signal: deps.timeoutSignal(timeoutMs),
+        // Never follow a redirect: it would carry x-api-key to whatever host the
+        // Location names, perhaps over plain http. The API never needs one.
+        redirect: "error",
       });
     } catch (e) {
+      const cause = e instanceof Error ? (e as Error & { cause?: unknown }).cause : undefined;
+      if (cause instanceof Error && /redirect/i.test(cause.message)) {
+        log.warn(`GET ${route} refused a redirect (request ${requestId})`);
+        return {
+          ok: false,
+          error: new ApiError({ kind: "bad_response", message: "redirect refused", requestId }),
+        };
+      }
       const name = e instanceof Error ? e.name : "";
       const timedOut = name === "TimeoutError" || name === "AbortError";
       log.warn(

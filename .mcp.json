@@ -2,7 +2,7 @@
   "mcpServers": {
     "assymetrix": {
       "command": "npx",
-      "args": ["-y", "@assymetrix/mcp-server@0.1.0"],
+      "args": ["-y", "@assymetrix/mcp-server@0.1.1"],
       "env": {
         "ASSYMETRIX_API_KEY": "${user_config.api_key}"
       }

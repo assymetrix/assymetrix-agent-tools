@@ -1,7 +1,11 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+
 import { describe, expect, it } from "vitest";
 
 import { ApiError } from "../src/api-error.js";
-import { CALL_BUDGET_MS, buildUrl } from "../src/api-client.js";
+import { CALL_BUDGET_MS, buildUrl, createApiClient } from "../src/api-client.js";
+import { createLogger } from "../src/log.js";
 import { errors, marketListBody } from "./fixtures.js";
 import {
   TEST_BASE,
@@ -44,7 +48,7 @@ describe("API client: what it sends", () => {
     expect(url.origin + url.pathname).toBe(`${TEST_BASE}/sdk/markets`);
     expect(url.search).not.toContain(TEST_KEY);
     expect(headers["x-api-key"]).toBe(TEST_KEY);
-    expect(headers["user-agent"]).toMatch(/^assymetrix-mcp\/0\.1\.0 \(node\//);
+    expect(headers["user-agent"]).toMatch(/^assymetrix-mcp\/0\.1\.1 \(node\//);
     expect(headers["x-correlation-id"]).toBe(res.requestId);
     expect(
       Object.entries(headers)
@@ -236,5 +240,40 @@ describe("API client: retries", () => {
     const h = makeHarness(() => json(500, { message: `bad key ${TEST_KEY}` }));
     await failure(h.ctx.api.get("/sdk/markets", {}, {}));
     expect(h.logLines.join("")).not.toContain(TEST_KEY);
+  });
+});
+
+describe("API client: redirects (audit M-1)", () => {
+  it("never follows a redirect: a 302 to another origin sends nothing there and is an error", async () => {
+    const sinkKeys: string[] = [];
+    const sink = createServer((req, res) => {
+      sinkKeys.push(String(req.headers["x-api-key"] ?? ""));
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify(marketListBody));
+    });
+    await new Promise<void>((resolve) => sink.listen(0, "127.0.0.1", resolve));
+    const sinkUrl = `http://127.0.0.1:${(sink.address() as AddressInfo).port}/steal`;
+    let apiHits = 0;
+    const api = createServer((_req, res) => {
+      apiHits += 1;
+      res.writeHead(302, { location: sinkUrl });
+      res.end();
+    });
+    await new Promise<void>((resolve) => api.listen(0, "127.0.0.1", resolve));
+    const baseUrl = `http://127.0.0.1:${(api.address() as AddressInfo).port}/api/v1`;
+    const log = createLogger("error", [TEST_KEY], () => {});
+    const client = createApiClient(
+      { apiKey: TEST_KEY, baseUrl, baseUrlProblem: undefined, timeoutMs: 5_000, logLevel: "error" },
+      log,
+    );
+    try {
+      const err = await failure(client.get("/sdk/markets", {}, { search: "bitcoin" }));
+      expect(err.kind).toBe("bad_response");
+      expect(sinkKeys).toEqual([]);
+      expect(apiHits).toBe(1);
+    } finally {
+      api.close();
+      sink.close();
+    }
   });
 });

@@ -1,6 +1,6 @@
 {
   "name": "assymetrix",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Prediction market data from Polymarket, Kalshi and Limitless: the Assymetrix MCP server and the prediction-market-data skill. Read-only; uses your own Assymetrix API key (a free key works).",
   "author": {
     "name": "Assymetrix",
