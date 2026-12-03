@@ -5,6 +5,7 @@ Prediction market data from **Polymarket, Kalshi and Limitless** for AI agents, 
 - **`@assymetrix/mcp-server`**: an MCP server with three read-only tools, in [`packages/mcp-server`](packages/mcp-server).
 - **`prediction-market-data`**: an Agent Skill that teaches an agent to use the same API with `curl`, in [`skills/prediction-market-data`](skills/prediction-market-data).
 - **A Claude Code plugin** that bundles both ([`.claude-plugin/`](.claude-plugin)).
+- **[Examples](examples)**: a Fed decision alert bot (Python), cross-venue odds (Node) and agent recipes.
 
 Everything here only **reads** market data. Nothing places orders, moves money or links wallets, and nothing here is financial advice. You use your own Assymetrix API key, and a free key works.
 
