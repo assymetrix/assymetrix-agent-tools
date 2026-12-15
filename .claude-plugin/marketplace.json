@@ -5,13 +5,13 @@
     "url": "https://assymetrix.com"
   },
   "metadata": {
-    "description": "Assymetrix tools for AI agents: read-only prediction market data from Polymarket, Kalshi and Limitless."
+    "description": "Assymetrix tools for AI agents: read-only prediction market data from Polymarket, Limitless, Predict.fun and more."
   },
   "plugins": [
     {
       "name": "assymetrix",
       "source": "./",
-      "description": "Prediction market data from Polymarket, Kalshi and Limitless: an MCP server and the prediction-market-data skill. Read-only."
+      "description": "Prediction market data from Polymarket, Limitless, Predict.fun and more: an MCP server and the prediction-market-data skill. Read-only."
     }
   ]
 }

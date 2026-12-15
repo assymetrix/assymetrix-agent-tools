@@ -47,10 +47,13 @@ describe("server", () => {
     expect(SERVER_INSTRUCTIONS.length).toBeLessThan(4_096);
   });
 
-  it("lists exactly the three v0 tools, each titled and read-only", async () => {
+  it("lists exactly the six tools, each titled and read-only", async () => {
     const tools = await listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
+      "find_cheapest_route",
+      "find_disagreements",
       "get_market_history",
+      "get_market_move",
       "get_market_prices",
       "search_markets",
     ]);
@@ -77,6 +80,12 @@ describe("server", () => {
     expect(byName.get_market_history?.inputSchema.required).toEqual([
       "market_id",
     ]);
+    expect(byName.find_cheapest_route?.inputSchema.required).toEqual([
+      "market_id",
+      "side",
+    ]);
+    expect(byName.find_disagreements?.inputSchema.required ?? []).toEqual([]);
+    expect(byName.get_market_move?.inputSchema.required).toEqual(["market_id"]);
   });
 
   it("offers no write or trading tool", async () => {
@@ -92,6 +101,12 @@ describe("no key", () => {
     ["search_markets", { query: "bitcoin" }],
     ["get_market_prices", { market_id: "polymarket:0xabc123" }],
     ["get_market_history", { market_id: "polymarket:0xabc123" }],
+    [
+      "find_cheapest_route",
+      { market_id: "polymarket:0xabc123", side: "yes", shares: 100 },
+    ],
+    ["find_disagreements", {}],
+    ["get_market_move", { market_id: "polymarket:0xabc123" }],
   ])(
     "%s explains how to get a free key and sends nothing",
     async (name, args) => {
@@ -101,7 +116,7 @@ describe("no key", () => {
       const result = await client.callTool(name, args);
       expect(result.isError).toBe(true);
       expect(textOf(result)).toContain("No Assymetrix API key is set");
-      expect(textOf(result)).toContain("/signup?utm_source=mcp-server");
+      expect(textOf(result)).toContain("/api-key?utm_source=mcp-server");
       expect(textOf(result)).toContain("ASSYMETRIX_API_KEY");
       expect(calls).toHaveLength(0);
     },
@@ -166,8 +181,14 @@ describe("input validation (no request is sent)", () => {
 describe("search_markets", () => {
   it("keeps the page to the requested limit when the API returns one row more", async () => {
     const { client } = await connectHarness(ok200); // the fixture holds two markets
-    const result = await client.callTool("search_markets", { query: "bitcoin", limit: 1 });
-    const out = result.structuredContent as { markets: unknown[]; hasNextPage: boolean };
+    const result = await client.callTool("search_markets", {
+      query: "bitcoin",
+      limit: 1,
+    });
+    const out = result.structuredContent as {
+      markets: unknown[];
+      hasNextPage: boolean;
+    };
     expect(out.markets).toHaveLength(1);
     expect(out.hasNextPage).toBe(true);
   });
@@ -176,7 +197,7 @@ describe("search_markets", () => {
     const { client, calls } = await connectHarness(ok200);
     const result = await client.callTool("search_markets", {
       query: "  bitcoin ",
-      platform: "kalshi",
+      platform: "limitless",
     });
     expect(result.isError).toBeFalsy();
     const q = calls[0]!.url.searchParams;
@@ -184,7 +205,7 @@ describe("search_markets", () => {
     expect(Object.fromEntries(q)).toEqual({
       search: "bitcoin",
       status: "active",
-      platform: "kalshi",
+      platform: "limitless",
       limit: "10",
       page: "1",
       deduplicate: "false",
@@ -212,7 +233,9 @@ describe("search_markets", () => {
   });
 
   it("the API's search timeout is shown in its own words, with no retry", async () => {
-    const { client, calls } = await connectHarness(() => json(503, errors.searchTimeout));
+    const { client, calls } = await connectHarness(() =>
+      json(503, errors.searchTimeout),
+    );
     const result = await client.callTool("search_markets", { query: "will" });
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain(
@@ -240,11 +263,11 @@ describe("get_market_prices", () => {
       json(200, marketDetailBody),
     );
     const result = await client.callTool("get_market_prices", {
-      market_id: "KXBTC-26DEC31-T150000",
+      market_id: "btc-150k-dec-2026",
     });
     expect(result.isError).toBeFalsy();
     expect(calls[0]!.url.pathname).toBe(
-      "/api/v1/sdk/markets/KXBTC-26DEC31-T150000",
+      "/api/v1/sdk/markets/btc-150k-dec-2026",
     );
     const out = result.structuredContent as Record<string, unknown>;
     expect(out.pricing).toMatchObject({
@@ -386,7 +409,7 @@ describe("plan and limit errors reach the model in plain words", () => {
     const result = await call(401, errors.unauthorized);
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain("rejected the API key");
-    expect(textOf(result)).toContain("/signup");
+    expect(textOf(result)).toContain("/api-key");
   });
 
   it("403 TIER_SCOPE_MISSING: names the scope and the full billing link", async () => {

@@ -1,17 +1,17 @@
 ---
 name: prediction-market-data
-description: Look up prediction market data from Polymarket, Kalshi and Limitless with the Assymetrix Data API. Search markets and read current odds (prices as 0-1 probabilities), bid and ask, volume, price history (OHLCV candles) and recent trades. Use when the user asks about a prediction market, event odds or probabilities, or betting markets, or names Polymarket, Kalshi or Limitless. Read-only. Needs the user's own Assymetrix API key in ASSYMETRIX_API_KEY; a free key works.
+description: Look up prediction market data from Polymarket, Limitless and more with the Assymetrix API. Search markets and read current odds (prices as 0-1 probabilities), bid and ask, volume, price history (OHLCV candles) and recent trades. Use when the user asks about a prediction market, event odds or probabilities, or betting markets, or names Polymarket, Limitless or Predict.fun. Read-only. Needs the user's own Assymetrix API key in ASSYMETRIX_API_KEY; a free key works.
 license: MIT
 compatibility: Needs network access to api.assymetrix.com, curl, and an ASSYMETRIX_API_KEY environment variable. jq is optional.
 metadata:
   publisher: "assymetrix"
-  version: "0.1.1"
+  version: "0.2.0"
   api-base: "https://api.assymetrix.com/api/v1"
 ---
 
 # Prediction market data (Assymetrix)
 
-Use this skill to answer questions with live and historical data from three prediction-market venues: Polymarket, Kalshi and Limitless. The data comes from the Assymetrix Data API.
+Use this skill to answer questions with live and historical data from prediction-market venues: Polymarket, Polymarket US, Limitless, Predict.fun, Opinion and Hyperliquid. The data comes from the Assymetrix API.
 
 This skill only reads data:
 
@@ -39,8 +39,8 @@ Keep the key secret:
 
 If the key is missing, stop. Give the user these steps, then wait:
 
-1. Create a free account at https://dashboard.assymetrix.com/signup?utm_source=agent-skill&utm_campaign=prediction-market-data
-2. Open **API Keys**, choose **Create new key**, and copy the key. It is shown only once, and it starts with `asy_`.
+1. Request a key at https://www.assymetrix.com/api-key?utm_source=agent-skill&utm_campaign=prediction-market-data (Open Access is free).
+2. The key is shown only once, and it starts with `asy_`.
 3. Set it in your own terminal or agent settings, not in this chat: `export ASSYMETRIX_API_KEY=asy_...`. Add the line to your shell profile to keep it, then restart the agent so it can see the variable.
 
 The free plan includes:
@@ -48,9 +48,9 @@ The free plan includes:
 - 10,000 requests a month (a rolling 30 days). Each call in this skill counts as 1.
 - 1 request per second.
 - 1 API key.
-- Market and trade data, with a 30-day history window.
+- Market and trade data.
 
-Paid plans raise these limits and add live endpoints: https://dashboard.assymetrix.com/billing
+Paid plans raise these limits and add live endpoints and answers across venues: https://www.assymetrix.com/plans
 
 ## 3. Rules for every call
 
@@ -62,7 +62,7 @@ Paid plans raise these limits and add live endpoints: https://dashboard.assymetr
 - **Check every market id before use** against `^[A-Za-z0-9:._-]+$`, and stop if it does not match.
 - **Never add `-L`.** Do not follow redirects; the key must only go to api.assymetrix.com.
 - **Paid plans** allow more, up to the plan's rate and at most about 100 requests a minute from one machine.
-- **Identifiers:** use the market `id` from search results, such as `polymarket:0x…`. A Polymarket condition id, a Kalshi ticker or a market slug also works.
+- **Identifiers:** use the market `id` from search results, such as `polymarket:0x…`. A Polymarket condition id or a market slug also works.
 - **Prices** are on a 0–1 scale: 0.62 means a 62% implied probability. USD amounts come back as decimal strings.
 - **History clamp:** if a response has `meta.historyClamped: true`, the plan's history window cut the requested range. Tell the user.
 - **Errors:** see [references/errors.md](references/errors.md). In short:
@@ -96,7 +96,7 @@ curl -sS --get "https://api.assymetrix.com/api/v1/sdk/markets" \
 
 - Search matches the text (at least 3 characters) as one phrase inside the market question, not its description. Use one or two distinctive words, such as `bitcoin` or `rate cut`, not a sentence.
 - Always send `deduplicate=false`. The default keeps only one market per event and hides the others.
-- Optional parameters: `platform` (`polymarket`, `kalshi` or `limitless`), `category` (for example `crypto` or `politics`), `page`.
+- Optional parameters: `platform` (`polymarket`, `polymarket-us`, `limitless`, `predict`, `opinion` or `hyperliquid`), `category` (for example `crypto` or `politics`), `page`.
 - Keep `status=active` unless the user asks for closed or resolved markets. Other statuses can be slow.
 - Lists leave out outcomes. Fetch the market (next recipe) to get them.
 - Optional short view: `| jq '.data[] | {id, platform, question, status, lastPrice: .pricing.lastPrice, volume24hUsd: .volume.volume24hUsd, endDate}'`
@@ -154,9 +154,9 @@ Events, freshness and the full field lists are in [references/api.md](references
 
 Details in [references/coverage.md](references/coverage.md):
 
-- Markets, current prices, candles and trades from Polymarket, Kalshi and Limitless, on every plan.
+- Markets, current prices, candles and trades on every plan.
 - Live endpoints on paid plans only.
-- How far back history goes depends on the plan: 30 days on Free.
+- How far back history goes depends on the plan.
 
 If the plan's history window cut the range, or a request returned no rows, tell the user what you asked for and what came back. Do not guess or fill in values.
 
@@ -165,4 +165,4 @@ If the plan's history window cut the range, or a request returned no rows, tell 
 - Give the venue, the market question, the price as a percentage, and the time of the data (`meta.timestamp`).
 - Similar questions on different venues can have different rules and end dates, so compare them with care.
 - Give no investment, trading or betting advice, and do not recommend positions.
-- Say that the data comes from the Assymetrix Data API.
+- Say that the data comes from Assymetrix.

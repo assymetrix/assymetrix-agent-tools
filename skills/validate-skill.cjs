@@ -66,8 +66,8 @@ if (typeof fm.description === 'string' && fm.description.trim()) {
   d.length <= 1024 ? pass('D1', `description length ${d.length} <= 1024 (spec, skills-ref)`) : fail('D1', `description length ${d.length} > 1024`);
   d.length <= 1536 ? pass('D2', `description (+ when_to_use: none) ${d.length} <= 1536 (Claude Code listing cut)`) : fail('D2', 'over the Claude Code 1,536 cut');
   const head = d.slice(0, 200);
-  ['Polymarket', 'Kalshi', 'Limitless', 'prediction market'].every((k) => head.includes(k))
-    ? pass('D3', 'trigger words (prediction market, Polymarket, Kalshi, Limitless) in the first 200 chars (Codex trims descriptions first)')
+  ['Polymarket', 'Limitless', 'prediction market'].every((k) => head.includes(k))
+    ? pass('D3', 'trigger words (prediction market, Polymarket, Limitless) in the first 200 chars (Codex trims descriptions first)')
     : warn('D3', 'not all trigger words are in the first 200 characters');
 } else fail('D0', 'description must be a non-empty string');
 
@@ -126,8 +126,8 @@ echoBad.length ? fail('X3', `a command may print the key: ${echoBad.map(([n, i])
 const setx = hits(/^\s*set -x/);
 setx.length ? fail('X4', 'set -x used in a command') : pass('X4', 'no set -x in any command');
 const urls = [...new Set(all.flatMap(([, t]) => [...t.matchAll(/https?:\/\/[^\s)`"'>|]+/g)].map((x) => x[0])))];
-const badHost = urls.filter((u) => !/^https:\/\/(api|dashboard)\.assymetrix\.com\//.test(u));
-badHost.length ? fail('X5', `URLs outside https://{api,dashboard}.assymetrix.com: ${badHost.join(' ')}`) : pass('X5', `all ${urls.length} URLs are https on api./dashboard.assymetrix.com`);
+const badHost = urls.filter((u) => !/^https:\/\/(api|dashboard|www)\.assymetrix\.com\//.test(u));
+badHost.length ? fail('X5', `URLs outside https://{api,dashboard,www}.assymetrix.com: ${badHost.join(' ')}`) : pass('X5', `all ${urls.length} URLs are https on api./dashboard./www.assymetrix.com`);
 const todo = hits(/\b(TODO|TBD|FIXME|XXX)\b|<[A-Z_]{3,}>|\{\{/);
 const where = (list) => list.map(([n, i]) => `${n}:${i}`).join(', ');
 const decisions = todo.filter(([, , l]) => /TODO\([\w-]+\)/.test(l));
@@ -144,7 +144,7 @@ for (const [label, range, bucket] of table) {
   const n = Math.ceil(range / bucket);
   n <= 500 ? pass('T1', `interval table: up to ${label} -> ${n} buckets (<= 500)`) : fail('T1', `interval table: ${label} -> ${n} buckets (> 500)`);
 }
-pass('T2', `1d covers up to 500 days (free plan window is 30 days)`);
+pass('T2', `1d covers up to 500 days`);
 
 // --- report
 let failed = 0;

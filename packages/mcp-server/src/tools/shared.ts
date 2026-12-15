@@ -34,11 +34,11 @@ export const MarketIdSchema = z
   .max(200)
   .regex(
     /^[^\s/?#]+$/,
-    "must be one market id with no spaces, e.g. polymarket:0x… or a Kalshi ticker",
+    "must be one market id with no spaces, e.g. polymarket:0x…",
   )
   .refine((v) => !/^\.+$/.test(v), "must be a market id")
   .describe(
-    'Market id from search_markets (e.g. "polymarket:0x…"), or a Polymarket condition id, a Kalshi ticker or a market slug',
+    'Market id from search_markets (e.g. "polymarket:0x…"), or a Polymarket condition id or a market slug',
   );
 
 /** The spec asks for the same JSON as text next to structuredContent. */

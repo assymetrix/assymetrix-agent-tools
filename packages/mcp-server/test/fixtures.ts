@@ -62,13 +62,13 @@ export const polymarketMarket = {
   negRiskMarketId: null,
 };
 
-export const kalshiMarket = {
+export const limitlessMarket = {
   ...polymarketMarket,
-  id: "kalshi:KXBTC-26DEC31-T150000",
-  platform: "kalshi",
-  platformId: "KXBTC-26DEC31-T150000",
-  platformMarketId: "KXBTC-26DEC31-T150000",
-  slug: "kxbtc-26dec31-t150000",
+  id: "limitless:btc-150k-dec-2026",
+  platform: "limitless",
+  platformId: "btc-150k-dec-2026",
+  platformMarketId: "4821",
+  slug: "btc-150k-dec-2026",
   pricing: {
     ...polymarketMarket.pricing,
     lastPrice: 0.21,
@@ -87,7 +87,7 @@ export const kalshiMarket = {
 export const marketListBody = {
   data: [
     { ...polymarketMarket, outcomes: null },
-    { ...kalshiMarket, outcomes: null },
+    { ...limitlessMarket, outcomes: null },
   ],
   total: 2,
   page: 1,
@@ -208,7 +208,8 @@ export const errors = {
   serverError: { statusCode: 500, message: "Internal server error" },
   searchTimeout: {
     statusCode: 503,
-    message: "Market search timed out after 10 s. Try a more specific search term.",
+    message:
+      "Market search timed out after 10 s. Try a more specific search term.",
     error: "Service Unavailable",
   },
   unavailable: { statusCode: 503, message: "Service Unavailable" },

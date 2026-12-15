@@ -1,6 +1,6 @@
 # Assymetrix agent tools
 
-Prediction market data from **Polymarket, Kalshi and Limitless** for AI agents, from the [Assymetrix](https://assymetrix.com) Data API:
+Prediction market data from **Polymarket, Limitless, Predict.fun and more** for AI agents, from the [Assymetrix](https://assymetrix.com) API:
 
 - **`@assymetrix/mcp-server`**: an MCP server with three read-only tools, in [`packages/mcp-server`](packages/mcp-server).
 - **`prediction-market-data`**: an Agent Skill that teaches an agent to use the same API with `curl`, in [`skills/prediction-market-data`](skills/prediction-market-data).
@@ -10,11 +10,11 @@ Everything here only **reads** market data. Nothing places orders, moves money o
 
 ## Get an API key
 
-1. Create a free account at https://dashboard.assymetrix.com/signup?utm_source=github&utm_campaign=agent-tools
+1. Request a key at https://www.assymetrix.com/api-key?utm_source=github&utm_campaign=agent-tools (Open Access is free)
 2. Open **API Keys** and create a key. It is shown once and starts with `asy_`.
 3. Keep it in an environment variable, for example in your shell profile: `export ASSYMETRIX_API_KEY=asy_...`
 
-The Free plan includes 10,000 requests per rolling 30 days, 1 request per second and 30 days of history. Each tool call is one request. Paid plans: https://dashboard.assymetrix.com/billing
+Open Access (free) includes 10,000 requests a month. Each tool call is one request. On the Developer plan and up, three more tools answer questions across venues: `find_cheapest_route` (the cheapest way to get a YES or NO position of a given size, after order-book depth and each venue's published fee), `find_disagreements` (where venues price the same question differently right now) and `get_market_move` (how a market moved and whether another venue moved first). They read data only. Plans: https://www.assymetrix.com/plans
 
 ## Install
 
@@ -123,7 +123,7 @@ Prices are probabilities from 0 to 1. How far back history goes depends on your 
 
 ## Privacy
 
-- The MCP server talks only to the Assymetrix Data API, sending your key in the `x-api-key` header, a `User-Agent` with its version, and a random request id that support can use to find a call.
+- The MCP server talks only to the Assymetrix API, sending your key in the `x-api-key` header, a `User-Agent` with its version, and a random request id that support can use to find a call.
 - It collects no telemetry, writes nothing to disk, and never logs or returns your key.
 - The skill runs `curl` against the same API from your own machine.
 - Privacy policy: https://www.assymetrix.com/privacy-policy. Support: support@assymetrix.com.

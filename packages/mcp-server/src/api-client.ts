@@ -53,8 +53,7 @@ const MAX_THROTTLE_RETRIES = 1;
 const MAX_TRANSIENT_RETRIES = 2;
 
 type Attempt<T> =
-  | { ok: true; response: ApiResponse<T> }
-  | { ok: false; error: ApiError };
+  { ok: true; response: ApiResponse<T> } | { ok: false; error: ApiError };
 
 export function buildUrl(
   baseUrl: string,
@@ -117,12 +116,19 @@ export function createApiClient(
         redirect: "error",
       });
     } catch (e) {
-      const cause = e instanceof Error ? (e as Error & { cause?: unknown }).cause : undefined;
+      const cause =
+        e instanceof Error
+          ? (e as Error & { cause?: unknown }).cause
+          : undefined;
       if (cause instanceof Error && /redirect/i.test(cause.message)) {
         log.warn(`GET ${route} refused a redirect (request ${requestId})`);
         return {
           ok: false,
-          error: new ApiError({ kind: "bad_response", message: "redirect refused", requestId }),
+          error: new ApiError({
+            kind: "bad_response",
+            message: "redirect refused",
+            requestId,
+          }),
         };
       }
       const name = e instanceof Error ? e.name : "";

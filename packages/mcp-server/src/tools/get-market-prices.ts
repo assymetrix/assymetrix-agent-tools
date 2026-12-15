@@ -72,7 +72,7 @@ export const GET_MARKET_PRICES_DESCRIPTION =
   "Get one prediction market's current odds and details: last price, best bid and ask, spread, " +
   "1-hour, 24-hour and 7-day price change, each outcome's price (all as 0-1 probabilities), volume, liquidity, " +
   "open interest, status, dates and the start of its description (resolution rules). " +
-  'Accepts the id from search_markets (e.g. "polymarket:0x…"), a Polymarket condition id, a Kalshi ticker or a market slug.';
+  'Accepts the id from search_markets (e.g. "polymarket:0x…"), a Polymarket condition id or a market slug.';
 
 export async function getMarketPrices(
   ctx: ToolContext,

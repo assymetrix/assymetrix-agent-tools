@@ -1,6 +1,6 @@
 # What the data covers
 
-The Assymetrix Data API serves prediction market data from three venues: Polymarket, Kalshi and Limitless.
+Assymetrix serves prediction market data from Polymarket, Polymarket US, Limitless, Predict.fun, Opinion and Hyperliquid.
 
 ## Data by plan
 
@@ -11,15 +11,9 @@ The Assymetrix Data API serves prediction market data from three venues: Polymar
 | Trades                                    | `/sdk/markets/{id}/trades`          | All plans  |
 | Live endpoints                            | `/sdk/live/…`                       | Paid plans |
 
-## History window by plan
+## History by plan
 
-| Plan                      | History window for `from` |
-| ------------------------- | ------------------------- |
-| Free                      | Last 30 days              |
-| Developer, Academic       | Last 365 days             |
-| Pro, Business, Enterprise | No limit                  |
-
-When a request asks for more than the plan allows, the API moves `from` forward and sets `meta.historyClamped: true` (and the `X-History-Clamped: true` header). It does not return an error. Tell the user that their plan cut the range.
+How far back history goes depends on the plan. When a request asks for more than the plan allows, the API moves `from` forward and sets `meta.historyClamped: true` (and the `X-History-Clamped: true` header). It does not return an error. Tell the user that their plan cut the range.
 
 ## Freshness
 
