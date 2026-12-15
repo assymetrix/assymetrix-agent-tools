@@ -1,6 +1,6 @@
 # What the data covers
 
-Assymetrix serves prediction market data from Polymarket, Polymarket US, Limitless, Predict.fun, Opinion and Hyperliquid.
+Assymetrix serves prediction market data from Polymarket, Kalshi, Polymarket US, Limitless, Predict.fun, Opinion and Hyperliquid.
 
 ## Data by plan
 

@@ -193,6 +193,16 @@ describe("search_markets", () => {
     expect(out.hasNextPage).toBe(true);
   });
 
+  it("accepts Kalshi as a venue filter", async () => {
+    const { client, calls } = await connectHarness(ok200);
+    const result = await client.callTool("search_markets", {
+      query: "fed",
+      platform: "kalshi",
+    });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0]!.url.searchParams.get("platform")).toBe("kalshi");
+  });
+
   it("sends the search with deduplicate=false and returns compact markets", async () => {
     const { client, calls } = await connectHarness(ok200);
     const result = await client.callTool("search_markets", {

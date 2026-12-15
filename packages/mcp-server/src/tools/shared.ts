@@ -38,7 +38,7 @@ export const MarketIdSchema = z
   )
   .refine((v) => !/^\.+$/.test(v), "must be a market id")
   .describe(
-    'Market id from search_markets (e.g. "polymarket:0x…"), or a Polymarket condition id or a market slug',
+    'Market id from search_markets (e.g. "polymarket:0x…"), or a Polymarket condition id, a Kalshi ticker or a market slug',
   );
 
 /** The spec asks for the same JSON as text next to structuredContent. */

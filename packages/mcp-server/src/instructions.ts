@@ -7,7 +7,7 @@ const PAID_PLAN_PACING = PAID_PLAN_PACING_RECOMMENDED;
  * characters (checked by test/tools.test.ts).
  */
 export const SERVER_INSTRUCTIONS = [
-  "Assymetrix serves read-only prediction market data from Polymarket, Limitless, Predict.fun and more through the Assymetrix API, using the user's own API key.",
+  "Assymetrix serves read-only prediction market data from Polymarket, Kalshi, Limitless, Predict.fun and more through the Assymetrix API, using the user's own API key.",
   "Start with search_markets to find a market's id, then use get_market_prices for its current odds and get_market_history for candles or trades. " +
     "Prices are probabilities from 0 to 1: show them as percentages, and name the venue and the time of the data. " +
     "Similar questions on different venues can have different rules and end dates, so compare them with care.",

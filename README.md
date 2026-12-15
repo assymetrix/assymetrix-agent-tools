@@ -1,6 +1,6 @@
 # Assymetrix agent tools
 
-Prediction market data from **Polymarket, Limitless, Predict.fun and more** for AI agents, from the [Assymetrix](https://assymetrix.com) API:
+Prediction market data from **Polymarket, Kalshi, Limitless, Predict.fun and more** for AI agents, from the [Assymetrix](https://assymetrix.com) API:
 
 - **`@assymetrix/mcp-server`**: an MCP server with three read-only tools, in [`packages/mcp-server`](packages/mcp-server).
 - **`prediction-market-data`**: an Agent Skill that teaches an agent to use the same API with `curl`, in [`skills/prediction-market-data`](skills/prediction-market-data).

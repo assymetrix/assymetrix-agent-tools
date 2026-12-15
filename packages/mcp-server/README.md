@@ -1,6 +1,6 @@
 # @assymetrix/mcp-server
 
-A read-only [MCP](https://modelcontextprotocol.io) server for prediction market data from **Polymarket, Limitless, Predict.fun and more**, served by the [Assymetrix](https://assymetrix.com) API with your own API key. A free key works.
+A read-only [MCP](https://modelcontextprotocol.io) server for prediction market data from **Polymarket, Kalshi, Limitless, Predict.fun and more**, served by the [Assymetrix](https://assymetrix.com) API with your own API key. A free key works.
 
 ## Install
 

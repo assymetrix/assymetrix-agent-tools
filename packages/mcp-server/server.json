@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.assymetrix/mcp-server",
-  "description": "Read-only prediction market data (Polymarket, Limitless and more) from Assymetrix.",
+  "description": "Read-only prediction market data (Polymarket, Kalshi, Limitless and more) from Assymetrix.",
   "repository": {
     "url": "https://github.com/assymetrix/assymetrix-agent-tools",
     "source": "github"

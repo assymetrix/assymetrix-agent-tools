@@ -66,8 +66,8 @@ if (typeof fm.description === 'string' && fm.description.trim()) {
   d.length <= 1024 ? pass('D1', `description length ${d.length} <= 1024 (spec, skills-ref)`) : fail('D1', `description length ${d.length} > 1024`);
   d.length <= 1536 ? pass('D2', `description (+ when_to_use: none) ${d.length} <= 1536 (Claude Code listing cut)`) : fail('D2', 'over the Claude Code 1,536 cut');
   const head = d.slice(0, 200);
-  ['Polymarket', 'Limitless', 'prediction market'].every((k) => head.includes(k))
-    ? pass('D3', 'trigger words (prediction market, Polymarket, Limitless) in the first 200 chars (Codex trims descriptions first)')
+  ['Polymarket', 'Kalshi', 'Limitless', 'prediction market'].every((k) => head.includes(k))
+    ? pass('D3', 'trigger words (prediction market, Polymarket, Kalshi, Limitless) in the first 200 chars (Codex trims descriptions first)')
     : warn('D3', 'not all trigger words are in the first 200 characters');
 } else fail('D0', 'description must be a non-empty string');
 

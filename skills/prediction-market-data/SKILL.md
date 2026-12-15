@@ -1,6 +1,6 @@
 ---
 name: prediction-market-data
-description: Look up prediction market data from Polymarket, Limitless and more with the Assymetrix API. Search markets and read current odds (prices as 0-1 probabilities), bid and ask, volume, price history (OHLCV candles) and recent trades. Use when the user asks about a prediction market, event odds or probabilities, or betting markets, or names Polymarket, Limitless or Predict.fun. Read-only. Needs the user's own Assymetrix API key in ASSYMETRIX_API_KEY; a free key works.
+description: Look up prediction market data from Polymarket, Kalshi, Limitless and more with the Assymetrix API. Search markets and read current odds (prices as 0-1 probabilities), bid and ask, volume, price history (OHLCV candles) and recent trades. Use when the user asks about a prediction market, event odds or probabilities, or betting markets, or names Polymarket, Limitless or Predict.fun. Read-only. Needs the user's own Assymetrix API key in ASSYMETRIX_API_KEY; a free key works.
 license: MIT
 compatibility: Needs network access to api.assymetrix.com, curl, and an ASSYMETRIX_API_KEY environment variable. jq is optional.
 metadata:
@@ -11,7 +11,7 @@ metadata:
 
 # Prediction market data (Assymetrix)
 
-Use this skill to answer questions with live and historical data from prediction-market venues: Polymarket, Polymarket US, Limitless, Predict.fun, Opinion and Hyperliquid. The data comes from the Assymetrix API.
+Use this skill to answer questions with live and historical data from prediction-market venues: Polymarket, Kalshi, Polymarket US, Limitless, Predict.fun, Opinion and Hyperliquid. The data comes from the Assymetrix API.
 
 This skill only reads data:
 
@@ -62,7 +62,7 @@ Paid plans raise these limits and add live endpoints and answers across venues: 
 - **Check every market id before use** against `^[A-Za-z0-9:._-]+$`, and stop if it does not match.
 - **Never add `-L`.** Do not follow redirects; the key must only go to api.assymetrix.com.
 - **Paid plans** allow more, up to the plan's rate and at most about 100 requests a minute from one machine.
-- **Identifiers:** use the market `id` from search results, such as `polymarket:0x…`. A Polymarket condition id or a market slug also works.
+- **Identifiers:** use the market `id` from search results, such as `polymarket:0x…`. A Polymarket condition id, a Kalshi ticker or a market slug also works.
 - **Prices** are on a 0–1 scale: 0.62 means a 62% implied probability. USD amounts come back as decimal strings.
 - **History clamp:** if a response has `meta.historyClamped: true`, the plan's history window cut the requested range. Tell the user.
 - **Errors:** see [references/errors.md](references/errors.md). In short:
@@ -96,7 +96,7 @@ curl -sS --get "https://api.assymetrix.com/api/v1/sdk/markets" \
 
 - Search matches the text (at least 3 characters) as one phrase inside the market question, not its description. Use one or two distinctive words, such as `bitcoin` or `rate cut`, not a sentence.
 - Always send `deduplicate=false`. The default keeps only one market per event and hides the others.
-- Optional parameters: `platform` (`polymarket`, `polymarket-us`, `limitless`, `predict`, `opinion` or `hyperliquid`), `category` (for example `crypto` or `politics`), `page`.
+- Optional parameters: `platform` (`polymarket`, `kalshi`, `polymarket-us`, `limitless`, `predict`, `opinion` or `hyperliquid`), `category` (for example `crypto` or `politics`), `page`.
 - Keep `status=active` unless the user asks for closed or resolved markets. Other statuses can be slow.
 - Lists leave out outcomes. Fetch the market (next recipe) to get them.
 - Optional short view: `| jq '.data[] | {id, platform, question, status, lastPrice: .pricing.lastPrice, volume24hUsd: .volume.volume24hUsd, endDate}'`

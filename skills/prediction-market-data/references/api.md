@@ -28,7 +28,7 @@
 | ------------- | ---------------------------------------------------------------------------------------- | ------- |
 | `search`      | text, at least 3 characters; matched as one phrase inside the market question            | none    |
 | `status`      | `pending`, `active`, `halted`, `closed`, `resolved`, `disputed`, `cancelled`, `archived` | all     |
-| `platform`    | `polymarket`, `polymarket-us`, `limitless`, `predict`, `opinion`, `hyperliquid`          | all     |
+| `platform`    | `polymarket`, `kalshi`, `polymarket-us`, `limitless`, `predict`, `opinion`, `hyperliquid` | all     |
 | `marketType`  | `binary`, `multi_outcome`, `scalar`                                                      | all     |
 | `category`    | text, e.g. `crypto`, `politics`                                                          | none    |
 | `deduplicate` | `true` keeps one market per event; always send `false`                                   | `true`  |
@@ -40,7 +40,7 @@
 
 ### `GET /sdk/markets/{id}`: one market
 
-- `{id}` can be the canonical id (`polymarket:0x…`), a Polymarket condition id, a numeric Polymarket id, or a slug.
+- `{id}` can be the canonical id (`polymarket:0x…`), a Polymarket condition id, a Kalshi ticker, a numeric Polymarket id, or a slug.
 - `data` fields:
 
 | Field                                                              | Meaning                                   |
