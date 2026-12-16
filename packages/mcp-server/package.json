@@ -1,7 +1,7 @@
 {
   "name": "@assymetrix/mcp-server",
-  "version": "0.1.1",
-  "description": "Read-only MCP server for Assymetrix prediction market data (Polymarket, Kalshi, Limitless). Uses your own Assymetrix API key.",
+  "version": "0.2.0",
+  "description": "Read-only MCP server for Assymetrix prediction market data (Polymarket, Kalshi, Limitless, Predict.fun and more). Uses your own Assymetrix API key.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -27,7 +27,6 @@
     "model-context-protocol",
     "prediction-markets",
     "polymarket",
-    "kalshi",
     "limitless",
     "assymetrix"
   ],

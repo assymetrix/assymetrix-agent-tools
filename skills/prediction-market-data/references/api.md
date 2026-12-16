@@ -1,4 +1,4 @@
-# Assymetrix Data API: routes used by this skill
+# Assymetrix API: routes used by this skill
 
 - **Base URL:** `https://api.assymetrix.com/api/v1`
 - **Auth header:** `x-api-key: $ASSYMETRIX_API_KEY`
@@ -28,7 +28,7 @@
 | ------------- | ---------------------------------------------------------------------------------------- | ------- |
 | `search`      | text, at least 3 characters; matched as one phrase inside the market question            | none    |
 | `status`      | `pending`, `active`, `halted`, `closed`, `resolved`, `disputed`, `cancelled`, `archived` | all     |
-| `platform`    | `polymarket`, `kalshi`, `limitless`                                                      | all     |
+| `platform`    | `polymarket`, `kalshi`, `polymarket-us`, `limitless`, `predict`, `opinion`, `hyperliquid` | all     |
 | `marketType`  | `binary`, `multi_outcome`, `scalar`                                                      | all     |
 | `category`    | text, e.g. `crypto`, `politics`                                                          | none    |
 | `deduplicate` | `true` keeps one market per event; always send `false`                                   | `true`  |

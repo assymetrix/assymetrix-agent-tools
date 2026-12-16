@@ -1,0 +1,285 @@
+import { describe, expect, it } from "vitest";
+
+import { splitMarketId } from "../src/tools/answers.js";
+import { connectHarness, json, textOf } from "./helpers.js";
+
+const feeBasis = {
+  known: true,
+  rule: "shares × 0.01 × p × (1 − p)",
+  source: "https://docs.polymarket.com/trading/fees",
+  checked: "2026-12-15",
+};
+
+const leg = (venue: string, over: Record<string, unknown> = {}) => ({
+  venue,
+  market: venue === "polymarket" ? "0xabc123" : "fed-holds-jan",
+  question: "Fed cuts rates in January?",
+  side: "yes",
+  inverse: false,
+  confidence: "asked",
+  shares: 200,
+  costUsd: 77,
+  avgPrice: 0.385,
+  feeUsd: 0.47,
+  feeBasis,
+  totalUsd: 77.47,
+  perShare: 0.3873,
+  filled: true,
+  bookAgeSeconds: 4,
+  stale: false,
+  ...over,
+});
+
+const routeBody = {
+  question: "Fed cuts rates in January?",
+  side: "yes",
+  want: { shares: 200 },
+  asOf: "2026-12-15T13:05:12.000Z",
+  graphDate: "2026-12-15",
+  best: leg("polymarket"),
+  legs: [
+    leg("polymarket"),
+    leg("limitless", {
+      side: "no",
+      inverse: true,
+      confidence: "high",
+      feeUsd: null,
+      feeBasis: {
+        known: false,
+        rule: "set per market",
+        source: "https://limitless.exchange",
+        checked: "2026-12-15",
+        note: "Limitless does not publish a per-market taker rate in its API.",
+      },
+      totalUsd: 80,
+      perShare: 0.4,
+    }),
+  ],
+  split: {
+    shares: 200,
+    totalUsd: 73.02,
+    perShare: 0.3651,
+    venues: [
+      { venue: "polymarket", market: "0xabc123", shares: 100, totalUsd: 32.22 },
+      { venue: "predict", market: "p1", shares: 100, totalUsd: 40.8 },
+    ],
+  },
+  notes: ["Taker fees from each venue’s published schedule."],
+};
+
+describe("splitMarketId", () => {
+  it("splits a venue-prefixed id at the first colon only", () => {
+    expect(splitMarketId("polymarket:0xabc")).toEqual({
+      venue: "polymarket",
+      market: "0xabc",
+    });
+    expect(splitMarketId("limitless:a:b")).toEqual({
+      venue: "limitless",
+      market: "a:b",
+    });
+    expect(splitMarketId("0xabc")).toBeNull();
+    expect(splitMarketId(":x")).toBeNull();
+    expect(splitMarketId("polymarket:")).toBeNull();
+  });
+});
+
+describe("find_cheapest_route", () => {
+  it("sends venue, market, side and size, and returns the legs with their fee basis", async () => {
+    const { client, calls } = await connectHarness(() => json(200, routeBody));
+    const result = await client.callTool("find_cheapest_route", {
+      market_id: "polymarket:0xabc123",
+      side: "yes",
+      shares: 200,
+    });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0]!.url.pathname).toBe("/api/v1/sdk/answers/route");
+    expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({
+      venue: "polymarket",
+      market: "0xabc123",
+      side: "yes",
+      shares: "200",
+    });
+    const out = result.structuredContent as {
+      best: { venue: string };
+      legs: {
+        venue: string;
+        feeUsd: number | null;
+        feeBasis: { known: boolean; note: string | null };
+      }[];
+      split: { venues: unknown[] };
+    };
+    expect(out.best.venue).toBe("polymarket");
+    expect(out.legs[1]).toMatchObject({
+      venue: "limitless",
+      feeUsd: null,
+      feeBasis: { known: false },
+    });
+    expect(out.legs[0]!.feeBasis.note).toBeNull();
+    expect(out.split.venues).toHaveLength(2);
+    expect(JSON.parse(textOf(result))).toEqual(result.structuredContent);
+  });
+
+  it("needs exactly one of shares and usd, and sends nothing otherwise", async () => {
+    const { client, calls } = await connectHarness(() => json(200, routeBody));
+    for (const args of [
+      { market_id: "polymarket:0xabc123", side: "yes" },
+      { market_id: "polymarket:0xabc123", side: "yes", shares: 10, usd: 10 },
+    ]) {
+      const result = await client.callTool("find_cheapest_route", args);
+      expect(result.isError).toBe(true);
+    }
+    expect(calls).toHaveLength(0);
+  });
+
+  it("asks for the id from search_markets when the venue is missing", async () => {
+    const { client, calls } = await connectHarness(() => json(200, routeBody));
+    const result = await client.callTool("find_cheapest_route", {
+      market_id: "0xabc123",
+      side: "no",
+      usd: 50,
+    });
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toContain("search_markets");
+    expect(calls).toHaveLength(0);
+  });
+
+  it("a plan without the Answers API gets the plan in plain words", async () => {
+    const { client } = await connectHarness(() =>
+      json(403, {
+        code: "TIER_CAPABILITY_MISSING",
+        required: "answers",
+        currentTier: "free",
+      }),
+    );
+    const text = textOf(
+      await client.callTool("find_cheapest_route", {
+        market_id: "polymarket:0xabc123",
+        side: "yes",
+        shares: 10,
+      }),
+    );
+    expect(text).toContain("Developer plan or higher");
+    expect(text).toContain("https://www.assymetrix.com/plans");
+  });
+});
+
+describe("find_disagreements", () => {
+  it("passes the filters and returns compact pairs", async () => {
+    const body = {
+      asOf: "2026-12-15T13:05:12.000Z",
+      graphDate: "2026-12-15",
+      minGap: 0.03,
+      total: 1,
+      disagreements: [
+        {
+          gap: 0.08,
+          confidence: "high",
+          inverse: false,
+          closeGapDays: 0,
+          a: {
+            venue: "polymarket",
+            market: "0xabc123",
+            question: "Fed cuts in January?",
+            yes: 0.31,
+          },
+          b: {
+            venue: "predict",
+            market: "p1",
+            question: "Will the Fed cut in January?",
+            yes: 0.39,
+          },
+          edgeBeforeFees: 0.06,
+        },
+      ],
+      notes: ["…"],
+    };
+    const { client, calls } = await connectHarness(() => json(200, body));
+    const result = await client.callTool("find_disagreements", {
+      topic: "fed january",
+      min_gap: 0.05,
+    });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0]!.url.pathname).toBe("/api/v1/sdk/answers/disagreements");
+    expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({
+      topic: "fed january",
+      minGap: "0.05",
+      limit: "10",
+    });
+    const out = result.structuredContent as {
+      total: number;
+      disagreements: { gap: number; edgeBeforeFees: number | null }[];
+    };
+    expect(out.total).toBe(1);
+    expect(out.disagreements[0]).toMatchObject({
+      gap: 0.08,
+      edgeBeforeFees: 0.06,
+    });
+  });
+});
+
+describe("get_market_move", () => {
+  it("returns the move, other venues and who moved first", async () => {
+    const body = {
+      venue: "polymarket",
+      market: "0xabc123",
+      question: "Fed cuts in January?",
+      hours: 24,
+      asOf: "2026-12-15T13:05:12.000Z",
+      graphDate: "2026-12-15",
+      now: 0.31,
+      change: 0.11,
+      history: true,
+      volumeUsd: 1050,
+      biggestHour: {
+        start: "2026-12-15T05:00:00.000Z",
+        from: 0.21,
+        to: 0.3,
+        change: 0.09,
+      },
+      otherVenues: [
+        {
+          venue: "limitless",
+          market: "fed-holds-jan",
+          question: "Fed holds rates in January?",
+          inverse: true,
+          confidence: "high",
+          now: 0.39,
+          change: null,
+          history: false,
+          volumeUsd: null,
+          biggestHour: null,
+        },
+      ],
+      movedFirst: null,
+      notes: [
+        "What moved and when, from trades and books. Assymetrix does not say why a market moved.",
+      ],
+    };
+    const { client, calls } = await connectHarness(() => json(200, body));
+    const result = await client.callTool("get_market_move", {
+      market_id: "polymarket:0xabc123",
+      hours: 24,
+    });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0]!.url.pathname).toBe("/api/v1/sdk/answers/move");
+    expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({
+      venue: "polymarket",
+      market: "0xabc123",
+      hours: "24",
+    });
+    const out = result.structuredContent as {
+      change: number;
+      biggestHour: { change: number };
+      otherVenues: { venue: string; history: boolean; inverse: boolean }[];
+      movedFirst: unknown;
+    };
+    expect(out.change).toBe(0.11);
+    expect(out.biggestHour.change).toBe(0.09);
+    expect(out.otherVenues[0]).toMatchObject({
+      venue: "limitless",
+      history: false,
+      inverse: true,
+    });
+    expect(out.movedFirst).toBeNull();
+  });
+});

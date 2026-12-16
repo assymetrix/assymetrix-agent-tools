@@ -158,7 +158,10 @@ describe("the built binary over stdio", () => {
       result.responses.get(2)?.result as { tools: { name: string }[] }
     ).tools;
     expect(tools.map((t) => t.name).sort()).toEqual([
+      "find_cheapest_route",
+      "find_disagreements",
       "get_market_history",
+      "get_market_move",
       "get_market_prices",
       "search_markets",
     ]);
@@ -206,7 +209,7 @@ describe("the built binary over stdio", () => {
     expectOnlyJsonRpcOnStdout(result.stdout);
     expect(
       (result.responses.get(2)?.result as { tools: unknown[] }).tools,
-    ).toHaveLength(3);
+    ).toHaveLength(6);
     const call = result.responses.get(3)?.result as {
       isError?: boolean;
       content: { text: string }[];

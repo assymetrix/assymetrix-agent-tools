@@ -1,6 +1,6 @@
 # @assymetrix/mcp-server
 
-A read-only [MCP](https://modelcontextprotocol.io) server for prediction market data from **Polymarket, Kalshi and Limitless**, served by the [Assymetrix](https://assymetrix.com) Data API with your own API key. A free key works.
+A read-only [MCP](https://modelcontextprotocol.io) server for prediction market data from **Polymarket, Kalshi, Limitless, Predict.fun and more**, served by the [Assymetrix](https://assymetrix.com) API with your own API key. A free key works.
 
 ## Install
 
@@ -26,7 +26,7 @@ For Cursor, Claude Desktop and VS Code, see the [repository README](https://gith
 
 ## Get an API key
 
-Create a free account at https://dashboard.assymetrix.com/signup?utm_source=npm&utm_campaign=assymetrix-mcp, open **API Keys** and create a key (it starts with `asy_`). The Free plan includes 10,000 requests per rolling 30 days, 1 request per second and 30 days of history.
+Request a key at https://www.assymetrix.com/api-key?utm_source=npm&utm_campaign=assymetrix-mcp (it starts with `asy_`; Open Access is free). Open Access includes 10,000 requests a month; plans: https://www.assymetrix.com/plans.
 
 ## Tools
 
@@ -34,7 +34,13 @@ Create a free account at https://dashboard.assymetrix.com/signup?utm_source=npm&
 - **`get_market_prices`**: one market's current odds, bid and ask, outcome prices, volume and liquidity.
 - **`get_market_history`**: OHLCV candles for a time range, or the market's trades.
 
-All three are read-only. Prices are probabilities from 0 to 1.
+On the Developer plan and up:
+
+- **`find_cheapest_route`**: the cheapest way to get a YES or NO position of a given size on a market, across every venue that lists the same question, after order-book depth and each venue's published taker fee. Shows the fee rule, its source and date; a venue that doesn't publish its fee shows `null`. It places nothing.
+- **`find_disagreements`**: where venues price the same question differently right now, largest gap first, with the edge from the best asks before fees.
+- **`get_market_move`**: how a market moved over a window, its biggest hourly move, the same question on other venues, and which moved first. It reports what moved and when, never why.
+
+All six are read-only. Prices are probabilities from 0 to 1.
 
 ## Configuration
 
@@ -42,7 +48,7 @@ All three are read-only. Prices are probabilities from 0 to 1.
 
 ## Privacy
 
-The server talks only to the Assymetrix Data API. It sends your key in the `x-api-key` header, collects no telemetry, writes nothing to disk, and never logs or returns your key. Privacy policy: https://www.assymetrix.com/privacy-policy. Support: support@assymetrix.com.
+The server talks only to the Assymetrix API. It sends your key in the `x-api-key` header, collects no telemetry, writes nothing to disk, and never logs or returns your key. Privacy policy: https://www.assymetrix.com/privacy-policy. Support: support@assymetrix.com.
 
 ## License
 
