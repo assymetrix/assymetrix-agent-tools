@@ -10,8 +10,8 @@ Everything here only **reads** market data. Nothing places orders, moves money o
 
 ## Get an API key
 
-1. Request a key at https://www.assymetrix.com/api-key?utm_source=github&utm_campaign=agent-tools (Open Access is free)
-2. Open **API Keys** and create a key. It is shown once and starts with `asy_`.
+1. Request a key at https://www.assymetrix.com/api-key?utm_source=github&utm_campaign=agent-tools (Open Access is free).
+2. Assymetrix sends you the key. It starts with `asy_` and is shown only once, so keep it somewhere safe.
 3. Keep it in an environment variable, for example in your shell profile: `export ASSYMETRIX_API_KEY=asy_...`
 
 Open Access (free) includes 10,000 requests a month. Each tool call is one request. On the Developer plan and up, three more tools answer questions across venues: `find_cheapest_route` (the cheapest way to get a YES or NO position of a given size, after order-book depth and each venue's published fee), `find_disagreements` (where venues price the same question differently right now) and `get_market_move` (how a market moved and whether another venue moved first). They read data only. Plans: https://www.assymetrix.com/plans
