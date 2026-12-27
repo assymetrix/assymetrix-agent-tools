@@ -455,6 +455,134 @@ export async function getMarketMove(
   );
 }
 
+// ─── find_markets_for_story ───────────────────────────────────────────────
+
+export const findMarketsForStoryInput = z.object({
+  headline: z
+    .string()
+    .trim()
+    .min(3)
+    .max(300)
+    .describe(
+      'A news headline or a sentence about an event, in English, e.g. "Fed holds rates, signals cuts in March"',
+    ),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(10)
+    .optional()
+    .describe("How many questions to return (default 3)"),
+  min_match: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe(
+      "Share of the headline's weight a market must carry, 0-1 (default 0.5); lower finds looser matches",
+    ),
+});
+
+const storyMarket = z.object({
+  venue: z.string(),
+  market: z.string(),
+  question: z.string().nullable(),
+  yes: nullableNumber,
+  inverse: z.boolean(),
+  confidence: z.string(),
+  close: z.string().nullable(),
+  updated: z.string().nullable(),
+  ageSeconds: nullableNumber,
+  stale: z.boolean(),
+});
+
+export const findMarketsForStoryOutput = z.object({
+  asOf: z.string(),
+  graphDate: z.string().nullable(),
+  headline: z.string(),
+  words: z.array(z.string()),
+  groups: z.array(
+    z.object({
+      question: z.string().nullable(),
+      match: z.number(),
+      markets: z.array(storyMarket),
+      noMatchOn: z.array(z.string()),
+      spread: nullableNumber,
+      disagree: z.boolean().nullable(),
+    }),
+  ),
+  notes: z.array(z.string()),
+  requestId: z.string(),
+});
+
+export const FIND_MARKETS_FOR_STORY_DESCRIPTION =
+  "Find the prediction markets a news headline is about, on every venue that lists the same question: give a headline in English and get, " +
+  "for each matching question, the market on each venue with its YES price, when it last changed and whether that price is stale, " +
+  "the spread between venues and whether they disagree, and the venues with no matched market. Matching uses the headline's words by fixed rules " +
+  "(names, teams and places count more than common words), so the same headline always gives the same markets. It says what the markets price, never why. " +
+  "Use the market ids with get_market_prices, get_market_move or find_cheapest_route. Developer plan and up.";
+
+export async function findMarketsForStory(
+  ctx: ToolContext,
+  input: z.infer<typeof findMarketsForStoryInput>,
+): Promise<CallToolResult> {
+  return guarded(
+    ctx,
+    "find_markets_for_story",
+    async () => {
+      const res = await ctx.api.get<unknown>(
+        "/sdk/answers/story",
+        {},
+        {
+          headline: input.headline,
+          limit: input.limit ?? 3,
+          minMatch: input.min_match,
+        },
+      );
+      const b = record(res.body);
+      if (!Array.isArray(b.groups)) throw badResponse(res.requestId);
+      return ok({
+        asOf: String(b.asOf ?? ""),
+        graphDate: strOrNull(b.graphDate),
+        headline: String(b.headline ?? input.headline),
+        words: Array.isArray(b.words)
+          ? b.words.filter((x): x is string => typeof x === "string")
+          : [],
+        groups: b.groups.map((raw) => {
+          const g = record(raw);
+          return {
+            question: strOrNull(g.question),
+            match: numOrNull(g.match) ?? 0,
+            markets: (Array.isArray(g.markets) ? g.markets : []).map((m) => {
+              const x = record(m);
+              return {
+                venue: String(x.venue ?? ""),
+                market: String(x.market ?? ""),
+                question: strOrNull(x.question),
+                yes: numOrNull(x.yes),
+                inverse: x.inverse === true,
+                confidence: String(x.confidence ?? ""),
+                close: strOrNull(x.close),
+                updated: strOrNull(x.updated),
+                ageSeconds: numOrNull(x.ageSeconds),
+                stale: x.stale !== false,
+              };
+            }),
+            noMatchOn: Array.isArray(g.noMatchOn)
+              ? g.noMatchOn.filter((x): x is string => typeof x === "string")
+              : [],
+            spread: numOrNull(g.spread),
+            disagree: typeof g.disagree === "boolean" ? g.disagree : null,
+          };
+        }),
+        notes: notesOf(b.notes),
+        requestId: res.requestId,
+      });
+    },
+    answersErrors,
+  );
+}
+
 // ─── Registration ─────────────────────────────────────────────────────────
 
 export function registerAnswersTools(
@@ -493,5 +621,16 @@ export function registerAnswersTools(
       annotations: READ_ONLY_ANNOTATIONS,
     },
     (input) => getMarketMove(ctx, input),
+  );
+  server.registerTool(
+    "find_markets_for_story",
+    {
+      title: "Find the markets a headline is about",
+      description: FIND_MARKETS_FOR_STORY_DESCRIPTION,
+      inputSchema: findMarketsForStoryInput,
+      outputSchema: findMarketsForStoryOutput,
+      annotations: READ_ONLY_ANNOTATIONS,
+    },
+    (input) => findMarketsForStory(ctx, input),
   );
 }

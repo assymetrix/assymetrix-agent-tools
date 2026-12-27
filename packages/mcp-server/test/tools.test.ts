@@ -47,11 +47,12 @@ describe("server", () => {
     expect(SERVER_INSTRUCTIONS.length).toBeLessThan(4_096);
   });
 
-  it("lists exactly the six tools, each titled and read-only", async () => {
+  it("lists exactly the seven tools, each titled and read-only", async () => {
     const tools = await listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "find_cheapest_route",
       "find_disagreements",
+      "find_markets_for_story",
       "get_market_history",
       "get_market_move",
       "get_market_prices",
@@ -86,6 +87,9 @@ describe("server", () => {
     ]);
     expect(byName.find_disagreements?.inputSchema.required ?? []).toEqual([]);
     expect(byName.get_market_move?.inputSchema.required).toEqual(["market_id"]);
+    expect(byName.find_markets_for_story?.inputSchema.required).toEqual([
+      "headline",
+    ]);
   });
 
   it("offers no write or trading tool", async () => {
@@ -107,6 +111,7 @@ describe("no key", () => {
     ],
     ["find_disagreements", {}],
     ["get_market_move", { market_id: "polymarket:0xabc123" }],
+    ["find_markets_for_story", { headline: "Fed cuts rates in January" }],
   ])(
     "%s explains how to get a free key and sends nothing",
     async (name, args) => {

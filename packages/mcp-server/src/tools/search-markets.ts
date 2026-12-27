@@ -21,6 +21,8 @@ const PLATFORMS = [
   "predict",
   "opinion",
   "hyperliquid",
+  "novig",
+  "og",
 ] as const;
 const STATUSES = [
   "pending",

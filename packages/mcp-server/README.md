@@ -39,6 +39,7 @@ On the Developer plan and up:
 - **`find_cheapest_route`**: the cheapest way to get a YES or NO position of a given size on a market, across every venue that lists the same question, after order-book depth and each venue's published taker fee. Shows the fee rule, its source and date; a venue that doesn't publish its fee shows `null`. It places nothing.
 - **`find_disagreements`**: where venues price the same question differently right now, largest gap first, with the edge from the best asks before fees.
 - **`get_market_move`**: how a market moved over a window, its biggest hourly move, the same question on other venues, and which moved first. It reports what moved and when, never why.
+- **`find_markets_for_story`**: the markets a news headline is about, on every venue that lists the same question, with each venue's YES price, how fresh it is, the spread and whether venues disagree. Fixed rules, so the same headline always gives the same markets.
 
 All six are read-only. Prices are probabilities from 0 to 1.
 

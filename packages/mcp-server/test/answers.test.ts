@@ -283,3 +283,74 @@ describe("get_market_move", () => {
     expect(out.movedFirst).toBeNull();
   });
 });
+
+describe("find_markets_for_story", () => {
+  it("sends the headline and returns each venue's market for the question", async () => {
+    const body = {
+      asOf: "2026-12-27T01:40:00.000Z",
+      graphDate: "2026-12-26",
+      headline: "Fed set to cut rates in January",
+      words: ["fed", "cut", "rate", "january"],
+      groups: [
+        {
+          question: "Fed cuts rates in January?",
+          match: 0.92,
+          markets: [
+            {
+              venue: "polymarket",
+              market: "0xabc123",
+              question: "Fed cuts rates in January?",
+              yes: 0.31,
+              inverse: false,
+              confidence: "found",
+              close: null,
+              updated: "2026-12-27T01:39:58.000Z",
+              ageSeconds: 2,
+              stale: false,
+            },
+            {
+              venue: "limitless",
+              market: "fed-holds-jan",
+              question: "Fed holds rates in January?",
+              yes: 0.39,
+              inverse: true,
+              confidence: "high",
+              close: null,
+              updated: "2026-12-27T01:39:55.000Z",
+              ageSeconds: 5,
+              stale: false,
+            },
+          ],
+          noMatchOn: ["kalshi", "novig", "og"],
+          spread: 0.08,
+          disagree: true,
+        },
+      ],
+      notes: ["…"],
+    };
+    const { client, calls } = await connectHarness(() => json(200, body));
+    const result = await client.callTool("find_markets_for_story", {
+      headline: "Fed set to cut rates in January",
+    });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0]!.url.pathname).toBe("/api/v1/sdk/answers/story");
+    expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({
+      headline: "Fed set to cut rates in January",
+      limit: "3",
+    });
+    const out = result.structuredContent as {
+      groups: {
+        markets: { venue: string; inverse: boolean }[];
+        noMatchOn: string[];
+        disagree: boolean | null;
+      }[];
+    };
+    expect(out.groups[0]!.markets.map((m) => m.venue)).toEqual([
+      "polymarket",
+      "limitless",
+    ]);
+    expect(out.groups[0]!.markets[1]!.inverse).toBe(true);
+    expect(out.groups[0]!.noMatchOn).toContain("og");
+    expect(out.groups[0]!.disagree).toBe(true);
+  });
+});

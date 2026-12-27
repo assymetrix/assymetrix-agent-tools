@@ -14,7 +14,7 @@ Everything here only **reads** market data. Nothing places orders, moves money o
 2. Assymetrix sends you the key. It starts with `asy_` and is shown only once, so keep it somewhere safe.
 3. Keep it in an environment variable, for example in your shell profile: `export ASSYMETRIX_API_KEY=asy_...`
 
-Open Access (free) includes 10,000 requests a month. Each tool call is one request. On the Developer plan and up, three more tools answer questions across venues: `find_cheapest_route` (the cheapest way to get a YES or NO position of a given size, after order-book depth and each venue's published fee), `find_disagreements` (where venues price the same question differently right now) and `get_market_move` (how a market moved and whether another venue moved first). They read data only. Plans: https://www.assymetrix.com/plans
+Open Access (free) includes 10,000 requests a month. Each tool call is one request. On the Developer plan and up, four more tools answer questions across venues: `find_cheapest_route` (the cheapest way to get a YES or NO position of a given size, after order-book depth and each venue's published fee), `find_disagreements` (where venues price the same question differently right now), `get_market_move` (how a market moved and whether another venue moved first) and `find_markets_for_story` (the markets a news headline is about, on every venue that lists the question). They read data only. Plans: https://www.assymetrix.com/plans
 
 ## Install
 
