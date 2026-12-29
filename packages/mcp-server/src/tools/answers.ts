@@ -25,7 +25,7 @@ const PLAN_NOTE =
   "The Answers tools need the Developer plan or higher; search_markets, get_market_prices and get_market_history work on every plan.";
 
 /** A 403 for the missing `answers` capability, in plain words. */
-const answersErrors = (err: ApiError): DescribeOptions =>
+export const answersErrors = (err: ApiError): DescribeOptions =>
   err.status === 403 && err.code === "TIER_CAPABILITY_MISSING"
     ? { capabilityNote: PLAN_NOTE }
     : {};
