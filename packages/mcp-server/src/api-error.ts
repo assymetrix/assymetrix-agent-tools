@@ -107,6 +107,8 @@ export interface DescribeOptions {
   timeoutMs?: number;
   /** Replaces the generic text for 403 TIER_CAPABILITY_MISSING, e.g. which plan includes the tool. */
   capabilityNote?: string;
+  /** A 404 is passed on in the API's own words (e.g. no Market Graph for that day), not as "no market". */
+  notFoundFromApi?: boolean;
 }
 
 /**
@@ -168,6 +170,8 @@ function describe(err: ApiError, options: DescribeOptions): string {
     }
   }
   if (status === 404) {
+    if (options.notFoundFromApi && apiMessage)
+      return `The Assymetrix API found nothing: ${apiMessage}`;
     return "No market matches that id. Use search_markets to find the market and pass its id.";
   }
   if (status === 422) {

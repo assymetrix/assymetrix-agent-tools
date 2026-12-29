@@ -40,8 +40,10 @@ On the Developer plan and up:
 - **`find_disagreements`**: where venues price the same question differently right now, largest gap first, with the edge from the best asks before fees.
 - **`get_market_move`**: how a market moved over a window, its biggest hourly move, the same question on other venues, and which moved first. It reports what moved and when, never why.
 - **`find_markets_for_story`**: the markets a news headline is about, on every venue that lists the same question, with each venue's YES price, how fresh it is, the spread and whether venues disagree. Fixed rules, so the same headline always gives the same markets.
+- **`who_moved_first`**: after a jump, when each venue with the same question crossed the middle of its own move, to the millisecond on the recorder's clock, and which led, or why none is named. Polymarket and Kalshi so far.
+- **`find_venues_listing`**: which venues list the same question, which have no match, and when that was checked, with whether each match is still open.
 
-All seven are read-only. Prices are probabilities from 0 to 1.
+All nine are read-only. Prices are probabilities from 0 to 1.
 
 ## Configuration
 
