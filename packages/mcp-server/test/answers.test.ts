@@ -354,3 +354,173 @@ describe("find_markets_for_story", () => {
     expect(out.groups[0]!.disagree).toBe(true);
   });
 });
+
+describe("who_moved_first", () => {
+  it("sends the jump and returns each venue's crossing, or why none is named", async () => {
+    const body = {
+      venue: "polymarket",
+      market: "0xabc123",
+      question: "US strike on Cuba by Dec 31?",
+      at: "2026-12-28T07:08:00.000Z",
+      venues: [
+        {
+          venue: "polymarket",
+          market: "0xabc123",
+          question: "US strike on Cuba?",
+          inverse: false,
+          before: 0.13,
+          after: 0.79,
+          change: 0.66,
+          moved: true,
+          crossedAt: "2026-12-28T07:08:07.120Z",
+          crossedPrice: 0.5,
+          crossingHeld: true,
+          rank: 1,
+          lagMs: 0,
+          trades: 410,
+          recordedWithoutGap: true,
+          tradesCut: false,
+        },
+        {
+          venue: "kalshi",
+          market: "KXCUBA",
+          question: "Strike on Cuba?",
+          inverse: false,
+          before: 0.15,
+          after: 0.7,
+          change: 0.55,
+          moved: true,
+          crossedAt: "2026-12-28T07:08:11.900Z",
+          crossedPrice: 0.45,
+          crossingHeld: true,
+          rank: 2,
+          lagMs: 4780,
+          trades: 90,
+          recordedWithoutGap: true,
+          tradesCut: false,
+        },
+      ],
+      movedFirst: { venue: "polymarket", market: "0xabc123", leadMs: 4780 },
+      notCovered: [
+        {
+          venue: "limitless",
+          market: "cuba",
+          why: "no recorded trades for this venue yet",
+        },
+      ],
+      notes: ["Assymetrix does not say why a market moved."],
+    };
+    const { client, calls } = await connectHarness(() => json(200, body));
+    const result = await client.callTool("who_moved_first", {
+      market_id: "polymarket:0xabc123",
+      at: "2026-12-28T07:08:00Z",
+      min_move: 0.05,
+    });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0]!.url.pathname).toBe("/api/v1/sdk/answers/first-move");
+    expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({
+      venue: "polymarket",
+      market: "0xabc123",
+      at: "2026-12-28T07:08:00Z",
+      minMove: "0.05",
+    });
+    const out = result.structuredContent as {
+      venues: { venue: string; lagMs: number }[];
+      movedFirst: { venue: string; leadMs: number };
+      notCovered: { venue: string }[];
+    };
+    expect(out.venues.map((v) => [v.venue, v.lagMs])).toEqual([
+      ["polymarket", 0],
+      ["kalshi", 4780],
+    ]);
+    expect(out.movedFirst).toEqual({
+      venue: "polymarket",
+      market: "0xabc123",
+      leadMs: 4780,
+    });
+    expect(out.notCovered[0]!.venue).toBe("limitless");
+  });
+
+  it("refuses a market id without its venue, and an `at` without a zone", async () => {
+    const { client, calls } = await connectHarness(() => json(200, {}));
+    const bare = await client.callTool("who_moved_first", {
+      market_id: "0xabc123",
+    });
+    expect(bare.isError).toBe(true);
+    const noZone = await client.callTool("who_moved_first", {
+      market_id: "polymarket:0xabc123",
+      at: "2026-12-28T07:08",
+    });
+    expect(noZone.isError).toBe(true);
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe("find_venues_listing", () => {
+  it("returns each venue's status, with no market named for an unverified candidate", async () => {
+    const body = {
+      venue: "polymarket",
+      market: "0xabc123",
+      question: "US strike on Cuba by Dec 31?",
+      checked: "2026-12-27",
+      venues: [
+        {
+          venue: "kalshi",
+          status: "listed",
+          marketsInList: 160000,
+          markets: [
+            {
+              market: "KXCUBA",
+              text: "Strike on Cuba?",
+              confidence: "high",
+              inverse: false,
+              openNow: true,
+            },
+          ],
+        },
+        {
+          venue: "limitless",
+          status: "unverified",
+          marketsInList: 800,
+          markets: [],
+        },
+        {
+          venue: "opinion",
+          status: "no-match",
+          marketsInList: 300,
+          markets: [],
+        },
+        {
+          venue: "novig",
+          status: "not-checked",
+          marketsInList: null,
+          markets: [],
+        },
+      ],
+      notes: ["no-match: ... it is not proof that it doesn't."],
+    };
+    const { client, calls } = await connectHarness(() => json(200, body));
+    const result = await client.callTool("find_venues_listing", {
+      market_id: "polymarket:0xabc123",
+    });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0]!.url.pathname).toBe("/api/v1/sdk/answers/listed");
+    const out = result.structuredContent as {
+      checked: string;
+      venues: {
+        venue: string;
+        status: string;
+        markets: { openNow: boolean | null }[];
+      }[];
+    };
+    expect(out.checked).toBe("2026-12-27");
+    expect(out.venues.map((v) => v.status)).toEqual([
+      "listed",
+      "unverified",
+      "no-match",
+      "not-checked",
+    ]);
+    expect(out.venues[0]!.markets[0]!.openNow).toBe(true);
+    expect(out.venues[1]!.markets).toEqual([]);
+  });
+});
