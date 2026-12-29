@@ -10,6 +10,7 @@ import { SERVER_INSTRUCTIONS } from "./instructions.js";
 import type { Logger } from "./log.js";
 import { registerAnswersTools } from "./tools/answers.js";
 import { registerCrossVenueTools } from "./tools/answers-cross.js";
+import { registerNewsTools } from "./tools/answers-news.js";
 import { registerGetMarketHistory } from "./tools/get-market-history.js";
 import { registerGetMarketPrices } from "./tools/get-market-prices.js";
 import { registerSearchMarkets } from "./tools/search-markets.js";
@@ -51,5 +52,6 @@ export function createServer(ctx: ToolContext): McpServer {
   registerGetMarketHistory(server, ctx);
   registerAnswersTools(server, ctx);
   registerCrossVenueTools(server, ctx);
+  registerNewsTools(server, ctx);
   return server;
 }

@@ -47,17 +47,21 @@ describe("server", () => {
     expect(SERVER_INSTRUCTIONS.length).toBeLessThan(4_096);
   });
 
-  it("lists exactly the nine tools, each titled and read-only", async () => {
+  it("lists exactly the thirteen tools, each titled and read-only", async () => {
     const tools = await listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "find_cheapest_route",
       "find_disagreements",
       "find_markets_for_story",
+      "find_sweeps",
       "find_venues_listing",
       "get_market_history",
       "get_market_move",
       "get_market_prices",
+      "list_scheduled_releases",
+      "pre_news_drift",
       "search_markets",
+      "thin_before_news",
       "who_moved_first",
     ]);
     for (const tool of tools) {

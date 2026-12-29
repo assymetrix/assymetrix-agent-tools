@@ -43,7 +43,12 @@ On the Developer plan and up:
 - **`who_moved_first`**: after a jump, when each venue with the same question crossed the middle of its own move, to the millisecond on the recorder's clock, and which led, or why none is named. Polymarket and Kalshi so far.
 - **`find_venues_listing`**: which venues list the same question, which have no match, and when that was checked, with whether each match is still open.
 
-All nine are read-only. Prices are probabilities from 0 to 1.
+- **`list_scheduled_releases`**: the releases the news tools know by name (US CPI, jobs, PPI, the Fed's decision), with each publisher's calendar page and the date it was checked.
+- **`pre_news_drift`**: for a release, how each venue with the same question moved and traded in the minutes before it, against its own baseline. Polymarket and Kalshi so far.
+- **`thin_before_news`**: for a release, how many contracts rested near the price in each venue's order book before it, against its own earlier hours, and whose book emptied while the others' did not. Polymarket and Kalshi so far.
+- **`find_sweeps`**: bursts of trades that ran through several prices within seconds, and whether the same question on other venues followed within a minute. Polymarket and Kalshi so far.
+
+These report what the record shows and when, never why, and never that anyone knew a result. All thirteen are read-only. Prices are probabilities from 0 to 1.
 
 ## Configuration
 

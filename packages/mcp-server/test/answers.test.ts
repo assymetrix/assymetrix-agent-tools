@@ -543,3 +543,39 @@ describe("find_venues_listing errors", () => {
     expect(textOf(result)).not.toMatch(/search_markets/);
   });
 });
+
+describe("news tools", () => {
+  it("pre_news_drift sends the release and returns each venue", async () => {
+    const body = { question: "CPI above 0.3%?", at: "2027-01-13T13:30:00.000Z", event: { id: "cpi-2026-12" }, venues: [{ venue: "polymarket", drift: 0.1 }], notCovered: [], notes: ["does not show that anyone knew the result"] };
+    const { client, calls } = await connectHarness(() => json(200, body));
+    const result = await client.callTool("pre_news_drift", { market_id: "polymarket:0xabc123", event: "cpi-2026-12", minutes: 30 });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0]!.url.pathname).toBe("/api/v1/sdk/answers/pre-news");
+    expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({ venue: "polymarket", market: "0xabc123", event: "cpi-2026-12", minutes: "30" });
+    expect((result.structuredContent as { venues: { drift: number }[] }).venues[0]!.drift).toBe(0.1);
+  });
+  it("thin_before_news needs event or at, and returns who thinned alone", async () => {
+    const body = { question: null, at: "2027-01-13T13:30:00.000Z", venues: [{ venue: "kalshi" }], thinnedAlone: [{ venue: "kalshi", market: "KX" }], notCovered: [], notes: [] };
+    const { client, calls } = await connectHarness(() => json(200, body));
+    const neither = await client.callTool("thin_before_news", { market_id: "polymarket:0xabc123" });
+    expect(neither.isError).toBe(true);
+    expect(calls).toHaveLength(0);
+    const result = await client.callTool("thin_before_news", { market_id: "polymarket:0xabc123", at: "2027-01-13T13:30:00Z" });
+    expect(calls[0]!.url.pathname).toBe("/api/v1/sdk/answers/thin-before-news");
+    expect((result.structuredContent as { thinnedAlone: unknown[] }).thinnedAlone).toEqual([{ venue: "kalshi", market: "KX" }]);
+  });
+  it("find_sweeps sends the window and lists sweeps", async () => {
+    const body = { question: "Fed hold?", from: "a", to: "b", found: 1, sweeps: [{ direction: "up", usd: 900 }], notCovered: [], notes: [] };
+    const { client, calls } = await connectHarness(() => json(200, body));
+    const result = await client.callTool("find_sweeps", { market_id: "kalshi:KXFED", min_usd: 1000 });
+    expect(calls[0]!.url.pathname).toBe("/api/v1/sdk/answers/sweeps");
+    expect(calls[0]!.url.searchParams.get("minUsd")).toBe("1000");
+    expect((result.structuredContent as { found: number }).found).toBe(1);
+  });
+  it("list_scheduled_releases returns the calendar", async () => {
+    const { client, calls } = await connectHarness(() => json(200, { events: [{ id: "cpi-2026-12" }], notes: [] }));
+    const result = await client.callTool("list_scheduled_releases", {});
+    expect(calls[0]!.url.pathname).toBe("/api/v1/sdk/answers/scheduled");
+    expect((result.structuredContent as { events: { id: string }[] }).events[0]!.id).toBe("cpi-2026-12");
+  });
+});

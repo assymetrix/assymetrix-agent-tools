@@ -92,7 +92,7 @@ export const whoMovedFirstOutput = z.object({
 
 export const WHO_MOVED_FIRST_DESCRIPTION =
   "For a jump in one market, show when each venue listing the same question crossed the middle of its own move, by the time Assymetrix's recorder received the trade, " +
-  "and how far behind the first each one was in milliseconds. A venue is named as first only when the evidence holds (a lead of a second or more on the recorder's clock and the venues' own, " +
+  "and how far behind the first each one was in milliseconds. A venue is named as first only when the evidence holds (a lead of three seconds or more on the recorder's clock, since a busy recorder can receive a trade 2-3 s late, and not the other way on the venues' own clocks, " +
   "the price stayed past the middle, the venue behind still traded at the old price, no recorder gap); otherwise movedFirst is null and the notes say why. Polymarket and Kalshi so far. " +
   "It reports what moved and when, never why: do not present a cause, and never call a trader an insider. Developer plan and up.";
 
