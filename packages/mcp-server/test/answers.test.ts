@@ -524,3 +524,22 @@ describe("find_venues_listing", () => {
     expect(out.venues[1]!.markets).toEqual([]);
   });
 });
+
+describe("find_venues_listing errors", () => {
+  it("passes on the API's own words for a 404 (no Market Graph for that day), not 'no market'", async () => {
+    const { client } = await connectHarness(() =>
+      json(404, {
+        statusCode: 404,
+        message:
+          "No Market Graph on or before 2026-11-01 among the newest 60 graph days.",
+      }),
+    );
+    const result = await client.callTool("find_venues_listing", {
+      market_id: "polymarket:0xabc123",
+      date: "2026-11-01",
+    });
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toMatch(/No Market Graph on or before 2026-11-01/);
+    expect(textOf(result)).not.toMatch(/search_markets/);
+  });
+});

@@ -70,6 +70,10 @@ const venueRow = z.object({
   rank: nullableNumber,
   lagMs: nullableNumber,
   trades: z.number(),
+  /** The evidence behind a lead: the crossing held, the recording had no gap, all trades were read. */
+  crossingHeld: z.boolean().nullable(),
+  recordedWithoutGap: z.boolean().nullable(),
+  tradesCut: z.boolean().nullable(),
 });
 
 export const whoMovedFirstOutput = z.object({
