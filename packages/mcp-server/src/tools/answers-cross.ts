@@ -138,6 +138,13 @@ export async function whoMovedFirst(
             rank: numOrNull(v.rank),
             lagMs: numOrNull(v.lagMs),
             trades: numOrNull(v.trades) ?? 0,
+            crossingHeld:
+              typeof v.crossingHeld === "boolean" ? v.crossingHeld : null,
+            recordedWithoutGap:
+              typeof v.recordedWithoutGap === "boolean"
+                ? v.recordedWithoutGap
+                : null,
+            tradesCut: typeof v.tradesCut === "boolean" ? v.tradesCut : null,
           };
         }),
         movedFirst: first
@@ -161,7 +168,7 @@ export async function whoMovedFirst(
         requestId: res.requestId,
       });
     },
-    answersErrors,
+    (err) => ({ ...answersErrors(err), notFoundFromApi: true }),
   );
 }
 
@@ -251,7 +258,7 @@ export async function findVenuesListing(
         requestId: res.requestId,
       });
     },
-    answersErrors,
+    (err) => ({ ...answersErrors(err), notFoundFromApi: true }),
   );
 }
 
