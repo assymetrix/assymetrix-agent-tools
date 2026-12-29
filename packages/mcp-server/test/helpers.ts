@@ -12,7 +12,8 @@ import type { ToolContext } from "../src/tools/shared.js";
 
 /** A made-up key in the real format. It must never show up in any output. */
 /** Same shape as a real key (asy_ + 64 hex, api-keys.service), but made up. */
-export const TEST_KEY = "asy_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+export const TEST_KEY =
+  "asy_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 export const TEST_BASE = "https://api.test.invalid/api/v1";
 export const T0 = Date.parse("2026-10-22T12:00:00.000Z");
 

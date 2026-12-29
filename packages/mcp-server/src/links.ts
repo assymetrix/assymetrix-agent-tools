@@ -1,7 +1,9 @@
 export const DASHBOARD_ORIGIN = "https://dashboard.assymetrix.com";
+export const SITE_ORIGIN = "https://www.assymetrix.com";
 
-export const SIGNUP_URL = `${DASHBOARD_ORIGIN}/signup?utm_source=mcp-server&utm_campaign=assymetrix-mcp`;
-export const BILLING_URL = `${DASHBOARD_ORIGIN}/billing`;
+/** Keys are given through early access until self-serve sign-up opens (early 2027). */
+export const SIGNUP_URL = `${SITE_ORIGIN}/api-key?utm_source=mcp-server&utm_campaign=assymetrix-mcp`;
+export const BILLING_URL = `${SITE_ORIGIN}/plans?utm_source=mcp-server&utm_campaign=assymetrix-mcp`;
 
 /** The API returns upgrade links as dashboard paths, e.g. "/billing". */
 export function dashboardUrl(pathOrUrl: unknown): string {
@@ -15,9 +17,9 @@ export function dashboardUrl(pathOrUrl: unknown): string {
 }
 
 export const GET_A_KEY_STEPS = [
-  `1. Create a free account at ${SIGNUP_URL}`,
-  "2. In the dashboard, open API Keys and create a key. It is shown once and starts with asy_.",
+  `1. Request a key at ${SIGNUP_URL} (Open Access is free).`,
+  "2. The key starts with asy_ and is shown once: keep it somewhere safe.",
   "3. Put it in this MCP server's configuration as the environment variable ASSYMETRIX_API_KEY, then restart the server.",
   "Never paste the key into the chat.",
-  "The Free plan includes 10,000 requests per rolling 30 days, 1 request per second and 30 days of history.",
+  "Open Access (free) includes 10,000 requests a month. Plans: " + BILLING_URL,
 ].join("\n");

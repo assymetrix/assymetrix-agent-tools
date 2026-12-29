@@ -34,7 +34,7 @@ export const MarketIdSchema = z
   .max(200)
   .regex(
     /^[^\s/?#]+$/,
-    "must be one market id with no spaces, e.g. polymarket:0x… or a Kalshi ticker",
+    "must be one market id with no spaces, e.g. polymarket:0x…",
   )
   .refine((v) => !/^\.+$/.test(v), "must be a market id")
   .describe(

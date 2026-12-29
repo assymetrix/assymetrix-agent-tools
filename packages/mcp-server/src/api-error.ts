@@ -51,7 +51,11 @@ export const SEARCH_TIMEOUT_MESSAGE = "Market search timed out";
  * search-timeout message. Retrying the same search would only time out again,
  * so this one is final. Every other 503 keeps the normal retry rule.
  */
-export function searchTimeout(err: ApiError, route: string, query: Record<string, unknown>): ApiError {
+export function searchTimeout(
+  err: ApiError,
+  route: string,
+  query: Record<string, unknown>,
+): ApiError {
   const message = err.body.message;
   const isSearchTimeout =
     err.kind === "http" &&
@@ -101,6 +105,8 @@ export interface DescribeOptions {
   /** Extra sentence for a timeout, e.g. a hint to narrow the search. */
   timeoutHint?: string;
   timeoutMs?: number;
+  /** Replaces the generic text for 403 TIER_CAPABILITY_MISSING, e.g. which plan includes the tool. */
+  capabilityNote?: string;
 }
 
 /**
@@ -154,7 +160,7 @@ function describe(err: ApiError, options: DescribeOptions): string {
         return `The user's Assymetrix plan does not include this data (it needs ${scope}). Plans: ${dashboardUrl(body.upgradeUrl)}`;
       }
       case "TIER_CAPABILITY_MISSING":
-        return `The user's Assymetrix plan does not include this feature${str(body.required) ? ` (${str(body.required)})` : ""}. Plans: ${BILLING_URL}`;
+        return `The user's Assymetrix plan does not include this feature${str(body.required) ? ` (${str(body.required)})` : ""}.${options.capabilityNote ? ` ${options.capabilityNote}` : ""} Plans: ${BILLING_URL}`;
       case "TIER_QUOTA_DENIED":
         return `The user's Assymetrix plan does not include API access. Plans: ${BILLING_URL}`;
       default:

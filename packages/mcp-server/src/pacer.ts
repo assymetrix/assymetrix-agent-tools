@@ -42,7 +42,10 @@ export class Pacer {
 
   updateFromRateLimit(perSecond: number): void {
     if (!Number.isFinite(perSecond) || perSecond <= 0) return;
-    this.gap = Math.max(MIN_GAP_MS, Math.ceil((1_000 / perSecond) * JITTER_MARGIN));
+    this.gap = Math.max(
+      MIN_GAP_MS,
+      Math.ceil((1_000 / perSecond) * JITTER_MARGIN),
+    );
   }
 
   schedule<T>(task: () => Promise<T>): Promise<T> {

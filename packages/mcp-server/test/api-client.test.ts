@@ -4,7 +4,11 @@ import type { AddressInfo } from "node:net";
 import { describe, expect, it } from "vitest";
 
 import { ApiError } from "../src/api-error.js";
-import { CALL_BUDGET_MS, buildUrl, createApiClient } from "../src/api-client.js";
+import {
+  CALL_BUDGET_MS,
+  buildUrl,
+  createApiClient,
+} from "../src/api-client.js";
 import { createLogger } from "../src/log.js";
 import { errors, marketListBody } from "./fixtures.js";
 import {
@@ -30,11 +34,11 @@ describe("buildUrl", () => {
     const url = buildUrl(
       TEST_BASE,
       "/sdk/markets/{id}/pricing",
-      { id: "kalshi:KX BTC/1" },
+      { id: "limitless:BTC 1/x" },
       { interval: "1h", from: undefined, n: 3, b: false },
     );
     expect(url).toBe(
-      `${TEST_BASE}/sdk/markets/kalshi%3AKX%20BTC%2F1/pricing?interval=1h&n=3&b=false`,
+      `${TEST_BASE}/sdk/markets/limitless%3ABTC%201%2Fx/pricing?interval=1h&n=3&b=false`,
     );
   });
 });
@@ -48,7 +52,7 @@ describe("API client: what it sends", () => {
     expect(url.origin + url.pathname).toBe(`${TEST_BASE}/sdk/markets`);
     expect(url.search).not.toContain(TEST_KEY);
     expect(headers["x-api-key"]).toBe(TEST_KEY);
-    expect(headers["user-agent"]).toMatch(/^assymetrix-mcp\/0\.1\.1 \(node\//);
+    expect(headers["user-agent"]).toMatch(/^assymetrix-mcp\/0\.2\.0 \(node\//);
     expect(headers["x-correlation-id"]).toBe(res.requestId);
     expect(
       Object.entries(headers)
@@ -187,21 +191,27 @@ describe("API client: retries", () => {
 
   it("the API's search timeout (503 on /sdk/markets with a search) is final", async () => {
     const h = makeHarness(() => json(503, errors.searchTimeout));
-    const err = await failure(h.ctx.api.get("/sdk/markets", {}, { search: "will" }));
+    const err = await failure(
+      h.ctx.api.get("/sdk/markets", {}, { search: "will" }),
+    );
     expect(err.searchTimeout).toBe(true);
     expect(h.calls).toHaveLength(1);
   });
 
   it("any other 503 on a search still follows the retry rule", async () => {
     const h = makeHarness(() => json(503, errors.unavailable));
-    const err = await failure(h.ctx.api.get("/sdk/markets", {}, { search: "will" }));
+    const err = await failure(
+      h.ctx.api.get("/sdk/markets", {}, { search: "will" }),
+    );
     expect(err.searchTimeout).toBe(false);
     expect(h.calls).toHaveLength(3);
   });
 
   it("the timeout message on another route, even with a search term, is not a search timeout", async () => {
     const h = makeHarness(() => json(503, errors.searchTimeout));
-    const err = await failure(h.ctx.api.get("/sdk/events", {}, { search: "will" }));
+    const err = await failure(
+      h.ctx.api.get("/sdk/events", {}, { search: "will" }),
+    );
     expect(err.searchTimeout).toBe(false);
     expect(h.calls).toHaveLength(3);
   });
@@ -263,11 +273,19 @@ describe("API client: redirects (audit M-1)", () => {
     const baseUrl = `http://127.0.0.1:${(api.address() as AddressInfo).port}/api/v1`;
     const log = createLogger("error", [TEST_KEY], () => {});
     const client = createApiClient(
-      { apiKey: TEST_KEY, baseUrl, baseUrlProblem: undefined, timeoutMs: 5_000, logLevel: "error" },
+      {
+        apiKey: TEST_KEY,
+        baseUrl,
+        baseUrlProblem: undefined,
+        timeoutMs: 5_000,
+        logLevel: "error",
+      },
       log,
     );
     try {
-      const err = await failure(client.get("/sdk/markets", {}, { search: "bitcoin" }));
+      const err = await failure(
+        client.get("/sdk/markets", {}, { search: "bitcoin" }),
+      );
       expect(err.kind).toBe("bad_response");
       expect(sinkKeys).toEqual([]);
       expect(apiHits).toBe(1);
