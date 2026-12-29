@@ -161,11 +161,15 @@ describe("the built binary over stdio", () => {
       "find_cheapest_route",
       "find_disagreements",
       "find_markets_for_story",
+      "find_sweeps",
       "find_venues_listing",
       "get_market_history",
       "get_market_move",
       "get_market_prices",
+      "list_scheduled_releases",
+      "pre_news_drift",
       "search_markets",
+      "thin_before_news",
       "who_moved_first",
     ]);
     const call = result.responses.get(3)?.result as {
@@ -212,7 +216,7 @@ describe("the built binary over stdio", () => {
     expectOnlyJsonRpcOnStdout(result.stdout);
     expect(
       (result.responses.get(2)?.result as { tools: unknown[] }).tools,
-    ).toHaveLength(9);
+    ).toHaveLength(13);
     const call = result.responses.get(3)?.result as {
       isError?: boolean;
       content: { text: string }[];

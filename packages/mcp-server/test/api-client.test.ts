@@ -52,7 +52,7 @@ describe("API client: what it sends", () => {
     expect(url.origin + url.pathname).toBe(`${TEST_BASE}/sdk/markets`);
     expect(url.search).not.toContain(TEST_KEY);
     expect(headers["x-api-key"]).toBe(TEST_KEY);
-    expect(headers["user-agent"]).toMatch(/^assymetrix-mcp\/0\.2\.0 \(node\//);
+    expect(headers["user-agent"]).toMatch(/^assymetrix-mcp\/0\.3\.0 \(node\//);
     expect(headers["x-correlation-id"]).toBe(res.requestId);
     expect(
       Object.entries(headers)
