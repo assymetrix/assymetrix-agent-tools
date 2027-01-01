@@ -157,7 +157,7 @@ export const FIND_CHEAPEST_ROUTE_DESCRIPTION =
   "Find the cheapest way to get a YES or NO position of a given size on a market, across every venue that lists the same question, " +
   "after order-book depth and each venue's published taker fee. Returns each venue's average price, fee (with the fee rule, its source and date), " +
   "total and cost per share, the best venue that fills the whole size, and the cost when the size is split across venues. " +
-  "On a venue where the question is reversed, the other side is priced (inverse: true). Opinion and Limitless do not publish per-market fees: their fee is null. " +
+  "On a venue where the question is reversed, the other side is priced (inverse: true). Opinion does not publish its per-market fee rate, and Pascal has no fee rule here: their fee is null. " +
   "Read-only: it places nothing. Developer plan and up.";
 
 export async function findCheapestRoute(

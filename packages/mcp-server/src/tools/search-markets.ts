@@ -13,7 +13,7 @@ import {
   usdOrNull,
 } from "./shared.js";
 
-const PLATFORMS = [
+export const PLATFORMS = [
   "polymarket",
   "kalshi",
   "polymarket-us",
@@ -23,6 +23,7 @@ const PLATFORMS = [
   "hyperliquid",
   "novig",
   "og",
+  "pascal",
 ] as const;
 const STATUSES = [
   "pending",
@@ -100,7 +101,7 @@ export type SearchMarketsInput = z.infer<typeof searchMarketsInput>;
 export type SearchMarketsOutput = z.infer<typeof searchMarketsOutput>;
 
 export const SEARCH_MARKETS_DESCRIPTION =
-  "Find prediction markets on Polymarket, Kalshi, Polymarket US, Limitless, Predict.fun, Opinion and Hyperliquid by text in the market question. " +
+  "Find prediction markets on Polymarket, Kalshi, Polymarket US, Limitless, Predict.fun, Opinion, Hyperliquid, Novig, OG (Crypto.com) and Pascal by text in the market question. " +
   'The query (at least 3 characters) is matched as one phrase, so use one or two distinctive words ("bitcoin", "rate cut"), not a sentence. ' +
   "Results are sorted by 24-hour volume. Each market has its id (pass it to get_market_prices, get_market_history or the answer tools), " +
   "its last price as a 0-1 probability, best bid and ask, 24-hour volume in USD and end date. Defaults to active markets.";
