@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { SERVER_INSTRUCTIONS } from "../src/instructions.js";
 import { VERSION } from "../src/version.js";
+import { PLATFORMS } from "../src/tools/search-markets.js";
 import {
   errors,
   marketDetailBody,
@@ -214,7 +215,11 @@ describe("search_markets", () => {
     expect(calls[0]!.url.searchParams.get("platform")).toBe("kalshi");
   });
 
-  it.each(["polymarket", "kalshi", "polymarket-us", "limitless", "predict", "opinion", "hyperliquid", "novig", "og", "pascal"])(
+  const TEN = ["polymarket", "kalshi", "polymarket-us", "limitless", "predict", "opinion", "hyperliquid", "novig", "og", "pascal"];
+  it("lists exactly the API's ten live venues", () => {
+    expect([...PLATFORMS]).toEqual(TEN);
+  });
+  it.each(TEN)(
     "accepts %s as a venue filter, like the API's ten live venues",
     async (venue) => {
       const { client, calls } = await connectHarness(ok200);
