@@ -23,6 +23,7 @@ const PLATFORMS = [
   "hyperliquid",
   "novig",
   "og",
+  "pascal",
 ] as const;
 const STATUSES = [
   "pending",

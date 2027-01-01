@@ -1,6 +1,6 @@
 # What the data covers
 
-Assymetrix serves prediction market data from Polymarket, Kalshi, Polymarket US, Limitless, Predict.fun, Opinion, Hyperliquid, Novig and OG (Crypto.com).
+Assymetrix serves prediction market data from Polymarket, Kalshi, Polymarket US, Limitless, Predict.fun, Opinion, Hyperliquid, Novig, OG (Crypto.com) and Pascal.
 
 ## Data by plan
 

@@ -11,7 +11,7 @@ metadata:
 
 # Prediction market data (Assymetrix)
 
-Use this skill to answer questions with live and historical data from prediction-market venues: Polymarket, Kalshi, Polymarket US, Limitless, Predict.fun, Opinion, Hyperliquid, Novig and OG (Crypto.com). The data comes from the Assymetrix API.
+Use this skill to answer questions with live and historical data from prediction-market venues: Polymarket, Kalshi, Polymarket US, Limitless, Predict.fun, Opinion, Hyperliquid, Novig, OG (Crypto.com) and Pascal. The data comes from the Assymetrix API.
 
 This skill only reads data:
 
@@ -96,7 +96,7 @@ curl -sS --get "https://api.assymetrix.com/api/v1/sdk/markets" \
 
 - Search matches the text (at least 3 characters) as one phrase inside the market question, not its description. Use one or two distinctive words, such as `bitcoin` or `rate cut`, not a sentence.
 - Always send `deduplicate=false`. The default keeps only one market per event and hides the others.
-- Optional parameters: `platform` (`polymarket`, `kalshi`, `polymarket-us`, `limitless`, `predict`, `opinion`, `hyperliquid`, `novig` or `og`), `category` (for example `crypto` or `politics`), `page`.
+- Optional parameters: `platform` (`polymarket`, `kalshi`, `polymarket-us`, `limitless`, `predict`, `opinion`, `hyperliquid`, `novig`, `og` or `pascal`), `category` (for example `crypto` or `politics`), `page`.
 - Keep `status=active` unless the user asks for closed or resolved markets. Other statuses can be slow.
 - Lists leave out outcomes. Fetch the market (next recipe) to get them.
 - Optional short view: `| jq '.data[] | {id, platform, question, status, lastPrice: .pricing.lastPrice, volume24hUsd: .volume.volume24hUsd, endDate}'`
